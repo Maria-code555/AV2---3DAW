@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login ADM</title>
+</head>
+<body>
+
+    <h1>Login do Administrador</h1>
+
+    <form id="formulario">
+        Login:
+        <input type="text" id="login"><br><br>
+
+        Senha:
+        <input type="password" id="senha"><br><br>
+
+        <button type="button" onclick="entrar()"> Entrar </button>
+    </form>
+
+    <p id="resultado"></p>
+
+    <script>
+        function entrar() {
+
+            //pegando os dados inseridos do login
+            let login = document.getElementById("login").value;
+            let senha = document.getElementById("senha").value;
+
+            //criando a comunicação entre o JS e php
+            let xhr = new XMLHttpRequest();
+
+            xhr.open("POST", "login_adm.php", true);
+
+            xhr.setRequestHeader("Content-type",
+                "application/x-www-form-urlencoded");
+
+            //recendo resposta do php
+            xhr.onload = function() {
+
+                let resposta = JSON.parse(xhr.responseText);
+
+                document.getElementById("resultado").innerHTML =
+                    resposta.mensagem;
+
+                //Se o login for valido, abrira o menu
+                if (resposta.encontrou) {
+                    window.location.href = "menu_adm.html";
+                }
+            };
+
+            //enviando os dados para o php
+            xhr.send("login=" + encodeURIComponent(login) +
+                     "&senha=" + encodeURIComponent(senha));
+        }
+    </script>
+</body>
+</html>
