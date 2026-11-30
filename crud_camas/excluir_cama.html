@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Excluir Cama</title>
+</head>
+<body>
+    <h1>Excluir Cama</h1>
+
+    ID da cama:
+    <input type="number" id="id_cama"><br><br>
+    <button type="button" onclick="excluirCama()">Excluir</button>
+    <p id="resultado"></p>
+    <a href="menu_adm.html">Voltar</a>
+    <script>
+
+        function excluirCama() {
+
+            //pegando o ID informado
+            let id_cama = document.getElementById("id_cama").value;
+
+            //verificando se o ID foi preenchido
+            if (id_cama == "" || id_cama <= 0) {
+                document.getElementById("resultado").innerHTML = "Informe um ID válido.";
+            } else if (confirm("Deseja realmente excluir a cama " + id_cama + "?")) {
+
+                //criando a comunicação entre o JS e o PHP
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "excluir_cama.php", true);
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+
+                //recebendo a resposta do php
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+
+                    //limpando o campo após a exclusão
+                    if (resposta.excluiu) {
+                        document.getElementById("id_cama").value = "";
+                    }
+                };
+                //enviando o ID para o PHP
+                xhr.send("id_cama=" + id_cama);
+            }
+        }
+    </script>
+</body>
+</html>

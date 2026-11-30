@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Alterar Cama</title>
+</head>
+<body>
+    <h1>Alterar Cama</h1>
+    <form id="formulario">
+
+        ID da cama:
+        <input type="number" id="id_cama">
+        <button type="button" onclick="buscarCama()">Buscar</button>
+        <br><br>
+
+        ID do quarto:
+        <input type="number" id="id_quarto"><br><br>
+
+        Tipo:
+        <select id="tipo">
+            <option value="">Selecione</option>
+            <option value="Comum">Comum</option>
+            <option value="Beliche">Beliche</option>
+        </select><br><br>
+
+        Posição:
+        <select id="posicao">
+            <option value="">Selecione</option>
+            <option value="Superior">Superior</option>
+            <option value="Inferior">Inferior</option>
+            <option value="Nao se aplica">Não se aplica</option>
+        </select><br><br>
+
+        Descrição:
+        <textarea id="descricao"></textarea><br><br>
+
+        Status:
+        <select id="status">
+            <option value="">Selecione</option>
+            <option value="Disponivel">Disponível</option>
+            <option value="Indisponivel">Indisponível</option>
+        </select><br><br>
+
+        <button type="button" onclick="alterarCama()">Alterar</button>
+
+    </form>
+
+    <p id="resultado"></p>
+
+    <a href="menu_adm.html">Voltar</a>
+
+    <script>
+
+        let idEncontrado = "";
+
+        function buscarCama() {
+
+            //pegando o ID informado
+            let id_cama = document.getElementById("id_cama").value;
+
+            idEncontrado = "";
+
+            //limpando os dados da busca anterior
+            document.getElementById("id_quarto").value = "";
+            document.getElementById("tipo").value = "";
+            document.getElementById("posicao").value = "";
+            document.getElementById("descricao").value = "";
+            document.getElementById("status").value = "";
+
+            //criando a comunicação entre o JS e o PHP
+            let xhr = new XMLHttpRequest();
+
+            xhr.open("GET", "alterar_cama.php?id_cama=" +
+                     encodeURIComponent(id_cama), true);
+
+            //recebendo a resposta do PHP
+            xhr.onload = function() {
+
+                let resposta = JSON.parse(xhr.responseText);
+
+                //verificando se a cama foi encontrada
+                if (resposta.encontrou) {
+                    let cama = resposta.cama;
+                    document.getElementById("id_quarto").value = cama.id_quarto;
+                    document.getElementById("tipo").value = cama.tipo;
+                    document.getElementById("posicao").value = cama.posicao;
+                    document.getElementById("descricao").value = cama.descricao;
+                    document.getElementById("status").value = cama.status;
+                    idEncontrado = id_cama;
+                    document.getElementById("resultado").innerHTML = "Cama encontrada.";
+                } else {
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                }
+            };
+            xhr.send();
+        }
+        function alterarCama() {
+
+            //pegando os dados do formulário
+            let id_cama = document.getElementById("id_cama").value;
+            let id_quarto = document.getElementById("id_quarto").value;
+            let tipo = document.getElementById("tipo").value;
+            let posicao = document.getElementById("posicao").value;
+            let descricao = document.getElementById("descricao").value;
+            let status = document.getElementById("status").value;
+
+            //verificando se a cama foi buscada
+            if (idEncontrado == "" || idEncontrado != id_cama) {
+                document.getElementById("resultado").innerHTML = "Busque a cama antes de alterar.";
+            } else {
+
+                //criando a comunicação entre o JS e o php
+                let xhr = new XMLHttpRequest();
+
+                xhr.open("POST", "alterar_cama.php", true);
+
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+
+                //recebendo a resposta do php
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+
+                    //limpando os campos após a alteração
+                    if (resposta.alterou) {
+                        document.getElementById("id_cama").value = "";
+                        document.getElementById("id_quarto").value = "";
+                        document.getElementById("tipo").value = "";
+                        document.getElementById("posicao").value = "";
+                        document.getElementById("descricao").value = "";
+                        document.getElementById("status").value = "";
+                        idEncontrado = "";
+                    }
+                };
+
+                //enviando os dados para o php
+                xhr.send("id_cama=" + id_cama +
+                         "&id_quarto=" + id_quarto +
+                         "&tipo=" + encodeURIComponent(tipo) +
+                         "&posicao=" + encodeURIComponent(posicao) +
+                         "&descricao=" + encodeURIComponent(descricao) +
+                         "&status=" + encodeURIComponent(status));
+            }
+        }
+    </script>
+</body>
+</html>

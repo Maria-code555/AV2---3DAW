@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Incluir Cama</title>
+</head>
+<body>
+    <h1>Cadastro de Cama</h1>
+    <form id="formulario">
+        ID da cama:
+        <input type="number" id="id_cama"><br><br>
+
+        ID do quarto:
+        <input type="number" id="id_quarto"><br><br>
+
+        Tipo:
+        <select id="tipo">
+            <option value="">Selecione</option>
+            <option value="Comum">Comum</option>
+            <option value="Beliche">Beliche</option>
+        </select><br><br>
+
+        Posição:
+        <select id="posicao">
+            <option value="">Selecione</option>
+            <option value="Superior">Superior</option>
+            <option value="Inferior">Inferior</option>
+            <option value="Nao se aplica">Não se aplica</option>
+        </select><br><br>
+
+        Descrição:
+        <textarea id="descricao"></textarea><br><br>
+        <button type="button" onclick="incluirCama()">Cadastrar</button>
+    </form>
+    <p id="resultado"></p>
+    <a href="menu_adm.html">Voltar</a>
+
+    <script>
+
+        function incluirCama() {
+
+            //pegando os dados do formulário
+            let id_cama = document.getElementById("id_cama").value;
+            let id_quarto = document.getElementById("id_quarto").value;
+            let tipo = document.getElementById("tipo").value;
+            let posicao = document.getElementById("posicao").value;
+            let descricao = document.getElementById("descricao").value;
+
+            //criando a comunicação entre o JS e o PHP
+            let xhr = new XMLHttpRequest();
+
+            xhr.open("POST", "incluir_cama.php", true);
+
+            xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+
+            //recebendo a resposta do PHP
+            xhr.onload = function() {
+
+                let resposta = JSON.parse(xhr.responseText);
+
+                //exibindo a mensagem
+                document.getElementById("resultado").innerHTML = resposta.mensagem;
+
+                //limpando os campos após a inclusão
+                if (resposta.incluiu) {
+
+                    document.getElementById("id_cama").value = "";
+                    document.getElementById("id_quarto").value = "";
+                    document.getElementById("tipo").value = "";
+                    document.getElementById("posicao").value = "";
+                    document.getElementById("descricao").value = "";
+                }
+            };
+
+            //enviando os dados para o PHP
+            xhr.send("id_cama=" + id_cama +
+                     "&id_quarto=" + id_quarto +
+                     "&tipo=" + encodeURIComponent(tipo) +
+                     "&posicao=" + encodeURIComponent(posicao) +
+                     "&descricao=" + encodeURIComponent(descricao));
+        }
+
+    </script>
+</body>
+</html>
