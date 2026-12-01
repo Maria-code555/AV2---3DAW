@@ -106,12 +106,9 @@ if ($conn->connect_error) {
 
                     //verificando se a inclusão foi realizada
                     if ($resultado) {
-
                         $incluiu = true;
                         $msg = "Cama cadastrada com sucesso!";
-
                     } else {
-
                         $msg = "Erro ao cadastrar cama.";
                     }
                 }
@@ -122,7 +119,6 @@ if ($conn->connect_error) {
 
 $resposta = ["mensagem" => $msg, "incluiu" => $incluiu];
 
-// Enviando a resposta para o JS
 echo json_encode($resposta);
 
 ?>
