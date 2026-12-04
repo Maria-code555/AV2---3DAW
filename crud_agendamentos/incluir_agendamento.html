@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Realizar Agendamento</title>
+</head>
+<body>
+    <h1>Realizar Agendamento</h1>
+
+    <h3>Consultar camas disponíveis</h3>
+
+    Data de início:
+    <input type="date" id="dt_inicio" onchange="limparEscolha()"><br><br>
+
+    Data de fim:
+    <input type="date" id="dt_fim" onchange="limparEscolha()"><br><br>
+
+    <button type="button" onclick="consultarCamas()">Consultar</button>
+
+    <p id="resultado_consulta"></p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID Quarto</th>
+                <th>Capacidade</th>
+                <th>Banheiro</th>
+                <th>ID Cama</th>
+                <th>Tipo</th>
+                <th>Posição</th>
+                <th>Descrição</th>
+                <th>Valor total</th>
+                <th>Escolher</th>
+            </tr>
+        </thead>
+
+        <tbody id="listagem"></tbody>
+    </table>
+
+    <h3>Confirmar Agendamento</h3>
+
+    ID do quarto:
+    <input type="number" id="id_quarto" readonly><br><br>
+
+    ID da cama:
+    <input type="number" id="id_cama" readonly><br><br>
+
+   <h3>Pagamento</h3>
+   <p>Forma de pagamento: Cartão de crédito</p>
+   <p>Valor total: R$ <span id="valor_total">0</span></p>
+
+    <p>Atenção: O check-in é a partir das 12h e o check-out deve ser realizado até as 12h.</p>
+
+    <button type="button" onclick="realizarAgendamento()">Pagar e agendar</button>
+
+    <p id="resultado"></p>
+
+    <a href="../area_cliente/menu_cliente.html">Voltar</a>
+
+    <script>
+        function limparEscolha() { //deixando os campos vazios qnd o cliente alterar a data de agendamento
+            document.getElementById("id_quarto").value = "";
+            document.getElementById("id_cama").value = "";
+            document.getElementById("valor_total").innerHTML = "0";
+            document.getElementById("listagem").innerHTML = "";
+            document.getElementById("resultado_consulta").innerHTML = "";
+        }
+
+        function consultarCamas() { //pegando as datas selecionadas
+            let dt_inicio = document.getElementById("dt_inicio").value;
+            let dt_fim = document.getElementById("dt_fim").value;
+
+            limparEscolha(); //limpando o campos e mensagens
+            document.getElementById("resultado").innerHTML = "";
+
+            if (dt_inicio == "" || dt_fim == "") {//verificando se ta td preenchido certinho
+                document.getElementById("resultado_consulta").innerHTML = "Informe as duas datas.";
+            } else if (dt_inicio >= dt_fim) {
+                document.getElementById("resultado_consulta").innerHTML = "A data de fim deve ser maior que a data de início.";
+            } else {
+                let xhr = new XMLHttpRequest();
+                xhr.open("GET","incluir_agendamento.php?dt_inicio=" + dt_inicio + "&dt_fim=" + dt_fim, true);
+
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    let linhas = "";
+
+                    //for para percorrer as infos enviadas pelo php de cama e quarto
+                    for (let i = 0; i < resposta.listagem.length; i++) {
+
+                        let registro = resposta.listagem[i]; //pegando item por item
+
+                        //tabelinha
+                        linhas += "<tr>";
+
+                        linhas += "<td>" + registro.id_quarto + "</td>";
+                        linhas += "<td>" + registro.capacidade + "</td>";
+                        linhas += "<td>" + registro.banheiro + "</td>";
+                        linhas += "<td>" + registro.id_cama + "</td>";
+                        linhas += "<td>" + registro.tipo + "</td>";
+                        linhas += "<td>" + registro.posicao + "</td>";
+                        linhas += "<td>" + registro.descricao + "</td>";
+                        linhas += "<td>R$ " + registro.valor_total + "</td>";
+
+                        //ao escolher cama os campos id serão preenchidos automaticamente
+                        linhas += "<td><button type='button' onclick='escolherCama(" + registro.id_cama + "," + registro.id_quarto + "," + registro.valor_total + ")'>Escolher</button></td>";
+
+                        linhas += "</tr>";
+                    }
+                    document.getElementById("listagem").innerHTML = linhas; //mostrando tabela
+                    document.getElementById("resultado_consulta").innerHTML = resposta.mensagem;
+                };
+                xhr.send();
+            }
+        }
+        function escolherCama(id_cama, id_quarto, valor_total) { //enviandos id e valor para os campos
+            document.getElementById("id_cama").value = id_cama;
+            document.getElementById("id_quarto").value = id_quarto;
+            document.getElementById("valor_total").innerHTML = valor_total;
+
+            document.getElementById("resultado").innerHTML = "Cama selecionada. Clique em Pagar e agendar para confirmar.";
+        }
+        function realizarAgendamento() { //enviando o agendamento para o php
+            let dt_inicio = document.getElementById("dt_inicio").value;
+            let dt_fim = document.getElementById("dt_fim").value;
+            let id_cama = document.getElementById("id_cama").value;
+            let id_quarto = document.getElementById("id_quarto").value;
+            let valor_total = document.getElementById("valor_total").innerHTML;
+
+            let id_cliente = localStorage.getItem("id_cliente"); //salvando o id do cliente q fez o agendamento no navegador
+
+            if (id_cliente == null || id_cliente == "") { //só permite agendar se tiver feito login
+                document.getElementById("resultado").innerHTML = "Faça o login antes de agendar.";
+
+            } else if (dt_inicio == "" || dt_fim == "" || id_cama == "" || id_quarto == "") { //else para ver se o cliente preencheu td certinho para agendar
+                document.getElementById("resultado").innerHTML = "Consulte as datas e escolha uma cama.";
+
+            } else if (dt_inicio >= dt_fim) { //vendo se as data fazem sentidos
+                document.getElementById("resultado").innerHTML = "Informe um período válido.";
+            } else if (confirm("Deseja confirmar o pagamento de R$ " + valor_total + " e realizar o agendamento?")) {
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "incluir_agendamento.php", true);
+                xhr.setRequestHeader("Content-type","application/x-www-form-urlencoded");
+
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+
+                    if (resposta.incluiu) {
+                        limparEscolha();
+                    } //limpando os campos apos o agendamento
+                };
+                xhr.send(
+                    "dt_inicio=" + dt_inicio +
+                    "&dt_fim=" + dt_fim +
+                    "&id_cama=" + id_cama +
+                    "&id_quarto=" + id_quarto +
+                    "&id_cliente=" + id_cliente
+                );
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Agendamentos</title>
+</head>
+<body>
+    <h1>Meus Agendamentos</h1>
+    <p>Consulte seus agendamentos realizados.</p>
+
+    <p id="resultado"></p>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID Agendamento</th>
+                <th>Data de Início</th>
+                <th>Data de Fim</th>
+                <th>ID Quarto</th>
+                <th>ID Cama</th>
+            </tr>
+        </thead>
+        <tbody id="listagem"></tbody>
+    </table>
+
+    <br>
+    <a href="../area_cliente/menu_cliente.html">Voltar ao menu</a>
+
+    <script>
+        function listar() {
+            let id_cliente = localStorage.getItem("id_cliente");
+
+            if (id_cliente == null || id_cliente == "") {
+                document.getElementById("resultado").innerHTML = "Faça o login para visualizar seus agendamentos.";
+            } else {
+                let xhr = new XMLHttpRequest();
+                xhr.open("GET", "meus_agendamentos.php?id_cliente=" + id_cliente, true);
+
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    let linhas = "";
+
+                    for (let i = 0; i < resposta.listagem.length; i++) {
+                        let registro = resposta.listagem[i];
+
+                        linhas += "<tr>";
+                        linhas += "<td>" + registro.id_agendamentos + "</td>";
+                        linhas += "<td>" + registro.dt_inicio + "</td>";
+                        linhas += "<td>" + registro.dt_fim + "</td>";
+                        linhas += "<td>" + registro.id_quarto + "</td>";
+                        linhas += "<td>" + registro.id_cama + "</td>";
+                        linhas += "</tr>";
+                    }
+                    document.getElementById("listagem").innerHTML = linhas;
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                };
+                xhr.send();
+            }
+        }
+        listar();
+    </script>
+</body>
+</html>
