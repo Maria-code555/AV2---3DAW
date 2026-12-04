@@ -6,40 +6,70 @@
 </head>
 <body>
     <h1>Excluir Cama</h1>
-
     ID da cama:
     <input type="number" id="id_cama"><br><br>
+
+    <button type="button" onclick="buscarCama()">Buscar</button>
     <button type="button" onclick="excluirCama()">Excluir</button>
+
+    <p id="informacoes"></p>
     <p id="resultado"></p>
-    <a href="menu_adm.html">Voltar</a>
+
+    <a href="../area_adm/menu_adm.html">Voltar para o menu</a>
+    <br><br>
+    <a href="../crud_quarto/excluir_quarto.html">Excluir quarto</a>
+
     <script>
+        let camaEncontrada = "";
 
-        function excluirCama() {
-
-            //pegando o ID informado
+        function buscarCama() {
             let id_cama = document.getElementById("id_cama").value;
 
-            //verificando se o ID foi preenchido
+            camaEncontrada = "";
+            document.getElementById("informacoes").innerHTML = "";
+            document.getElementById("resultado").innerHTML = "";
+
             if (id_cama == "" || id_cama <= 0) {
                 document.getElementById("resultado").innerHTML = "Informe um ID válido.";
-            } else if (confirm("Deseja realmente excluir a cama " + id_cama + "?")) {
-
-                //criando a comunicação entre o JS e o PHP
+            } else {
+                let xhr = new XMLHttpRequest();
+                xhr.open("GET", "excluir_cama.php?id_cama=" + id_cama, true);
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                    if (resposta.encontrou) {
+                        camaEncontrada = id_cama;
+                        document.getElementById("informacoes").innerHTML =
+                            "ID da cama: " + resposta.id_cama + "<br>" +
+                            "ID do quarto: " + resposta.id_quarto + "<br>" +
+                            "Tipo: " + resposta.tipo + "<br>" +
+                            "Posição: " + resposta.posicao + "<br>" +
+                            "Descrição: " + resposta.descricao + "<br>" +
+                            "Status: " + resposta.status;
+                    }
+                };
+                xhr.send();
+            }
+        }
+        function excluirCama() {
+            let id_cama = document.getElementById("id_cama").value;
+            if (camaEncontrada == "" || camaEncontrada != id_cama) {
+                document.getElementById("resultado").innerHTML =
+                    "Busque a cama antes de excluir.";
+            } else if (confirm("Deseja realmente excluir esta cama?")) {
                 let xhr = new XMLHttpRequest();
                 xhr.open("POST", "excluir_cama.php", true);
                 xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-
-                //recebendo a resposta do php
                 xhr.onload = function() {
                     let resposta = JSON.parse(xhr.responseText);
                     document.getElementById("resultado").innerHTML = resposta.mensagem;
 
-                    //limpando o campo após a exclusão
                     if (resposta.excluiu) {
                         document.getElementById("id_cama").value = "";
+                        document.getElementById("informacoes").innerHTML = "";
+                        camaEncontrada = "";
                     }
                 };
-                //enviando o ID para o PHP
                 xhr.send("id_cama=" + id_cama);
             }
         }
