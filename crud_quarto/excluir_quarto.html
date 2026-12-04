@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Excluir Quarto</title>
+</head>
+<body>
+    <h1>Excluir Quarto</h1>
+    ID do quarto:
+    <input type="number" id="id_quarto"><br><br>
+
+    <button type="button" onclick="buscarQuarto()">Buscar</button>
+    <button type="button" onclick="excluirQuarto()">Excluir</button>
+
+    <p id="informacoes"></p>
+    <p id="resultado"></p>
+
+    <a href="../area_adm/menu_adm.html">Voltar para o menu</a>
+    <br><br>
+    <a href="../crud_cama/excluir_cama.html">Excluir cama</a>
+
+    <script>
+        let quartoEncontrado = "";
+        function buscarQuarto() {
+            let id_quarto = document.getElementById("id_quarto").value;
+            quartoEncontrado = "";
+            document.getElementById("informacoes").innerHTML = "";
+            document.getElementById("resultado").innerHTML = "";
+            if (id_quarto == "" || id_quarto <= 0) {
+                document.getElementById("resultado").innerHTML = "Informe um ID válido.";
+            } else {
+                let xhr = new XMLHttpRequest();
+                xhr.open("GET", "excluir_quarto.php?id_quarto=" + id_quarto, true);
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                    if (resposta.encontrou) {
+                        quartoEncontrado = id_quarto;
+                        document.getElementById("informacoes").innerHTML =
+                            "ID: " + resposta.id_quarto + "<br>" +
+                            "Capacidade: " + resposta.capacidade + "<br>" +
+                            "Banheiro: " + resposta.banheiro;
+                    }
+                };
+                xhr.send();
+            }
+        }
+        function excluirQuarto() {
+            let id_quarto = document.getElementById("id_quarto").value;
+            if (quartoEncontrado == "" || quartoEncontrado != id_quarto) {
+                document.getElementById("resultado").innerHTML ="Busque o quarto antes de excluir.";
+            } else if (confirm("Deseja realmente excluir este quarto?")) {
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "excluir_quarto.php", true);
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                    if (resposta.excluiu) {
+                        document.getElementById("id_quarto").value = "";
+                        document.getElementById("informacoes").innerHTML = "";
+                        quartoEncontrado = "";
+                    }
+                };
+                xhr.send("id_quarto=" + id_quarto);
+            }
+        }
+    </script>
+</body>
+</html>
