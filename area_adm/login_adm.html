@@ -5,16 +5,15 @@
     <title>Login ADM</title>
 </head>
 <body>
-
     <h1>Login do Administrador</h1>
 
     <form id="formulario">
         Login:
         <input type="text" id="login"><br><br>
-
+        adm@gmail.com<br><br>
         Senha:
         <input type="password" id="senha"><br><br>
-
+        1234<br><br>
         <button type="button" onclick="entrar()"> Entrar </button>
     </form>
 
@@ -31,24 +30,18 @@
             let xhr = new XMLHttpRequest();
 
             xhr.open("POST", "login_adm.php", true);
-
-            xhr.setRequestHeader("Content-type",
-                "application/x-www-form-urlencoded");
-
+            //informando o formato q os dados serão enviados ao php
+            xhr.setRequestHeader("Content-type","application/x-www-form-urlencoded");
             //recendo resposta do php
             xhr.onload = function() {
-
-                let resposta = JSON.parse(xhr.responseText);
-
-                document.getElementById("resultado").innerHTML =
-                    resposta.mensagem;
+                let resposta = JSON.parse(xhr.responseText); // recebendo a resposta json e interpretando
+                document.getElementById("resultado").innerHTML = resposta.mensagem; //mostrando a resposta do php
 
                 //Se o login for valido, abrira o menu
                 if (resposta.encontrou) {
-                    window.location.href = "menu_adm.html";
+                    window.location.href = "menu_adm.html"; //abrindo o menu automaticamente
                 }
             };
-
             //enviando os dados para o php
             xhr.send("login=" + encodeURIComponent(login) +
                      "&senha=" + encodeURIComponent(senha));
