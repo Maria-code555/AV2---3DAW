@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Cliente</title>
+</head>
+<body>
+    <h1>Login do Cliente</h1>
+
+    Email:
+    <input type="email" id="email"><br><br>
+
+    Senha:
+    <input type="password" id="senha"><br><br>
+
+    <button type="button" onclick="fazerLogin()">Entrar</button>
+
+    <p id="resultado"></p>
+
+    <p>Não possui uma conta?</p>
+    <a href="cadastro_cliente.html">Cadastre-se</a>
+
+    <script>
+        function fazerLogin() { //pegando os dados cadastrados
+            let email = document.getElementById("email").value;
+            let senha = document.getElementById("senha").value;
+
+            if (email == "" || senha == "") { //conferindo se td foi preenchido corretamente
+                document.getElementById("resultado").innerHTML = "Preencha todos os campos.";
+            } else {
+                let xhr = new XMLHttpRequest();
+
+                xhr.open("POST", "login_cliente.php", true);
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+
+                xhr.onload = function() { 
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado").innerHTML = resposta.mensagem;
+                    
+                    if (resposta.entrou) {
+                        localStorage.setItem("id_cliente", resposta.id_cliente); //guardando o id do cliente no navegador
+                        window.location.href = "menu_cliente.html";
+                    }
+                };
+                xhr.send(
+                    "email=" + encodeURIComponent(email) + "&senha=" + encodeURIComponent(senha)
+                );
+            }
+        }
+    </script>
+</body>
+</html>
