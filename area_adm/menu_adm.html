@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -5,21 +6,16 @@
     <title>Menu administrativo</title>
 </head>
 <body>
-
     <h1>Sistema de Albergue</h1>
-
     <h2>Área Administrativa</h2>
 
-    <a href="incluir_quarto.html">Cadastrar quarto</a>
+    <a href="../crud_quarto/incluir_quarto.html">Cadastrar quarto</a>
     <br><br>
-
-    <a href="incluir_cama.html">Cadastrar cama</a>
+    <a href="../crud_cama/incluir_cama.html">Cadastrar cama</a>
     <br><br>
 
     <h2>Quartos e camas cadastrados</h2>
-
     <table border="1">
-
         <tr>
             <th>Quarto</th>
             <th>Capacidade</th>
@@ -30,98 +26,100 @@
             <th>Descrição</th>
             <th>Status</th>
         </tr>
-
         <tbody id="listagem"></tbody>
-
     </table>
-
     <p id="resultado"></p>
 
     <h2>Gerenciamento de quartos</h2>
-
-    <a href="alterar_quarto.html">Alterar quarto</a>
+    <a href="../crud_quarto/alterar_quarto.html">Alterar quarto</a>
     <br><br>
-
-    <a href="excluir_quarto.html">Excluir quarto</a>
+    <a href="../crud_quarto/excluir_quarto.html">Excluir quarto</a>
     <br><br>
 
     <h2>Gerenciamento de camas</h2>
-
-    <a href="alterar_cama.html">Alterar cama</a>
+    <a href="../crud_cama/alterar_cama.html">Alterar cama</a>
+    <br><br>
+    <a href="../crud_cama/excluir_cama.html">Excluir cama</a>
     <br><br>
 
-    <a href="excluir_cama.html">Excluir cama</a>
-    <br><br>
+    <h2>Agendamentos dos clientes</h2>
+    <table border="1">
+        <tr>
+            <th>ID Agendamento</th>
+            <th>Data de início</th>
+            <th>Data de fim</th>
+            <th>ID Quarto</th>
+            <th>ID Cama</th>
+            <th>ID Cliente</th>
+            <th>Nome do cliente</th>
+            <th>Valor pago</th>
+        </tr>
+        <tbody id="listagem_agendamentos"></tbody>
+    </table>
+    <p id="resultado_agendamentos"></p>
 
-    <!-- Adicionar gerenciamento de agendamentos -->
-
-    <!-- Adicionar gerenciamento de pagamentos -->
-
-    <!-- Adicionar gerenciamento de usuários -->
-
-    <a href="login_adm.html">Voltar</a>
+    <a href="login_adm.html">Voltar para o login</a>
 
     <script>
-
         function listar() {
-
-            // Criando a comunicação entre o JS e o PHP
             let xhr = new XMLHttpRequest();
 
-            xhr.open("GET", "listar.php", true);
-
-            // Recebendo a resposta do PHP
+            xhr.open("GET","../crud_quarto/listar.php", true);
             xhr.onload = function() {
-
                 let resposta = JSON.parse(xhr.responseText);
                 let linhas = "";
 
-                // Percorrendo os registros encontrados
+                //for para ver todas as camas e quartos regritrados
                 for (let i = 0; i < resposta.listagem.length; i++) {
-
-                    let registro = resposta.listagem[i];
-
+                    let registro = resposta.listagem[i]; //pegando cada regristro da array de listagem
+                    //montando a taabela com os regritros dos quartos e camas
                     linhas += "<tr>";
-
-                    // Informações do quarto
                     linhas += "<td>" + registro.id_quarto + "</td>";
                     linhas += "<td>" + registro.capacidade + "</td>";
                     linhas += "<td>" + registro.banheiro + "</td>";
 
-                    // Verificando se o quarto possui cama
-                    if (registro.id_cama != null) {
-
+                    if (registro.id_cama != null) { //vendo se a existe uma cama cadastrada
                         linhas += "<td>" + registro.id_cama + "</td>";
                         linhas += "<td>" + registro.tipo + "</td>";
                         linhas += "<td>" + registro.posicao + "</td>";
                         linhas += "<td>" + registro.descricao + "</td>";
                         linhas += "<td>" + registro.status + "</td>";
-
-                    } else {
-
+                    } else { //se n existir cama cadastrada o else add -
                         linhas += "<td>-</td>";
                         linhas += "<td>-</td>";
                         linhas += "<td>-</td>";
                         linhas += "<td>-</td>";
                         linhas += "<td>-</td>";
                     }
-
                     linhas += "</tr>";
                 }
-
-                // Exibindo a listagem
                 document.getElementById("listagem").innerHTML = linhas;
-
                 document.getElementById("resultado").innerHTML = resposta.mensagem;
-            };
 
+                let linhasAgendamentos = "";
+
+                //for para percorrer os agendamentos
+                for (let i = 0; i < resposta.agendamentos.length; i++) {
+                    let registro = resposta.agendamentos[i]; //pegando agendamento por agendamento e add na tabela
+
+                    //tabelinha basica
+                    linhasAgendamentos += "<tr>";
+                    linhasAgendamentos += "<td>" + registro.id_agendamentos + "</td>";
+                    linhasAgendamentos += "<td>" + registro.dt_inicio + "</td>";
+                    linhasAgendamentos += "<td>" + registro.dt_fim + "</td>";
+                    linhasAgendamentos += "<td>" + registro.id_quarto + "</td>";
+                    linhasAgendamentos += "<td>" + registro.id_cama + "</td>";
+                    linhasAgendamentos += "<td>" + registro.id_cliente + "</td>";
+                    linhasAgendamentos += "<td>" + registro.nome_cliente + "</td>";
+                    linhasAgendamentos += "<td>" + registro.valor_pago + "</td>";
+                    linhasAgendamentos += "</tr>";
+                }
+                document.getElementById("listagem_agendamentos").innerHTML = linhasAgendamentos;
+                document.getElementById("resultado_agendamentos").innerHTML = resposta.mensagem_agendamentos;
+            };
             xhr.send();
         }
-
-        // Realizando a listagem ao abrir a página
-        listar();
-
+        listar(); //mostrando as tabelas ao abrir pagina
     </script>
-
 </body>
 </html>
