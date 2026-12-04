@@ -33,10 +33,9 @@
         <button type="button" onclick="incluirCama()">Cadastrar</button>
     </form>
     <p id="resultado"></p>
-    <a href="menu_adm.html">Voltar</a>
+    <a href="../area_adm/menu_adm.html">Voltar para o menu</a>
 
     <script>
-
         function incluirCama() {
 
             //pegando os dados do formulário
@@ -45,25 +44,19 @@
             let tipo = document.getElementById("tipo").value;
             let posicao = document.getElementById("posicao").value;
             let descricao = document.getElementById("descricao").value;
-
+            
             //criando a comunicação entre o JS e o PHP
             let xhr = new XMLHttpRequest();
-
             xhr.open("POST", "incluir_cama.php", true);
-
             xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-
             //recebendo a resposta do PHP
             xhr.onload = function() {
-
                 let resposta = JSON.parse(xhr.responseText);
-
                 //exibindo a mensagem
                 document.getElementById("resultado").innerHTML = resposta.mensagem;
 
                 //limpando os campos após a inclusão
                 if (resposta.incluiu) {
-
                     document.getElementById("id_cama").value = "";
                     document.getElementById("id_quarto").value = "";
                     document.getElementById("tipo").value = "";
@@ -71,7 +64,6 @@
                     document.getElementById("descricao").value = "";
                 }
             };
-
             //enviando os dados para o PHP
             xhr.send("id_cama=" + id_cama +
                      "&id_quarto=" + id_quarto +
