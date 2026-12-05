@@ -36,8 +36,8 @@ if ($conn->connect_error) {
         }
     } else {
         //recebendo os ids para cancelar o agendamento
-        $id_cliente = (int) $_POST["id_cliente"];
-        $id_agendamentos = (int) $_POST["id_agendamentos"];
+        $id_cliente = $_POST["id_cliente"];
+        $id_agendamentos = $_POST["id_agendamentos"];
 
         //buscando o agendamento e calculando quantos dias faltam para começar
         $comandoSQL = "SELECT *, DATEDIFF(dt_inicio, CURDATE()) AS dias FROM agendamentos WHERE id_agendamentos = $id_agendamentos AND id_cliente = $id_cliente";
