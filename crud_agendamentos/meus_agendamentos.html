@@ -7,8 +7,10 @@
 <body>
     <h1>Meus Agendamentos</h1>
     <p>Consulte seus agendamentos realizados.</p>
+    <p>Os cancelamentos só podem ser feitos até 3 dias antes do início da reserva.</p>
 
     <p id="resultado"></p>
+    <p id="resultado_cancelamento"></p>
 
     <table border="1">
         <thead>
@@ -18,6 +20,7 @@
                 <th>Data de Fim</th>
                 <th>ID Quarto</th>
                 <th>ID Cama</th>
+                <th>Cancelar</th>
             </tr>
         </thead>
         <tbody id="listagem"></tbody>
@@ -49,12 +52,38 @@
                         linhas += "<td>" + registro.dt_fim + "</td>";
                         linhas += "<td>" + registro.id_quarto + "</td>";
                         linhas += "<td>" + registro.id_cama + "</td>";
+
+                        //add um botão para cancelar cada agendamento
+                        linhas += "<td><button type='button' onclick='cancelarAgendamento(" + registro.id_agendamentos + ")'>Cancelar</button></td>";
+
                         linhas += "</tr>";
                     }
+
                     document.getElementById("listagem").innerHTML = linhas;
                     document.getElementById("resultado").innerHTML = resposta.mensagem;
                 };
                 xhr.send();
+            }
+        }
+        function cancelarAgendamento(id_agendamentos) { //recebendo o id do agendamento escolhido
+            let id_cliente = localStorage.getItem("id_cliente");
+            //confirmando se o cliente quer cancelar
+            if (confirm("Deseja realmente cancelar este agendamento?")) {
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "meus_agendamentos.php", true);
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+                
+                xhr.onload = function() {
+                    let resposta = JSON.parse(xhr.responseText);
+                    document.getElementById("resultado_cancelamento").innerHTML = resposta.mensagem;
+                    if (resposta.excluiu) {
+                        listar(); //atualizando a tabela após cancelar
+                        } else {
+                            alert(resposta.mensagem); //mostrando o motivo caso não consiga cancelar
+                            }
+                        };
+                //enviando os ids para o php cancelar o agendamento
+                xhr.send("id_cliente=" + id_cliente + "&id_agendamentos=" + id_agendamentos);
             }
         }
         listar();
