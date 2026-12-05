@@ -1,11 +1,8 @@
-
 <?php
 $servidor = "127.0.0.1";
 $username = "root";
 $senha = "";
 $database = "av2_daw";
-
-mysqli_report(MYSQLI_REPORT_OFF);
 
 $conn = new mysqli($servidor, $username, $senha, $database);
 
