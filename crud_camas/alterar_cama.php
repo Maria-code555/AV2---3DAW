@@ -4,8 +4,6 @@ $username = "root";
 $senha = "";
 $database = "av2_daw";
 
-mysqli_report(MYSQLI_REPORT_OFF);
-
 $conn = new mysqli($servidor, $username, $senha, $database);
 
 //iniciando variaveis utilizadas na resposta json
